@@ -1,0 +1,7 @@
+# Runs the project using the code copied into the images (no live bind mounts).
+# Use when Docker Desktop can't share drive E: with containers.
+services:
+  backend:
+    volumes: !reset []
+  frontend:
+    volumes: !reset []
