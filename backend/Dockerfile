@@ -18,6 +18,11 @@ ENV APACHE_DOCUMENT_ROOT /var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf
 RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
+# Listen on $PORT, which hosts like Render set; 80 everywhere else
+ENV PORT 80
+RUN sed -ri -e 's!^Listen 80$!Listen ${PORT}!' /etc/apache2/ports.conf \
+    && sed -ri -e 's!\*:80>!*:${PORT}>!' /etc/apache2/sites-available/000-default.conf
+
 WORKDIR /var/www/html
 
 # Install composer
@@ -34,3 +39,8 @@ RUN mkdir -p storage/framework/sessions storage/framework/views storage/framewor
 
 # Set permissions
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+
+COPY docker/entrypoint.sh /usr/local/bin/app-entrypoint
+RUN chmod +x /usr/local/bin/app-entrypoint
+ENTRYPOINT ["app-entrypoint"]
+CMD ["apache2-foreground"]

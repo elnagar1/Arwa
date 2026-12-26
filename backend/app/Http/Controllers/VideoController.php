@@ -13,15 +13,24 @@ class VideoController extends Controller
     public function index(Request $request)
     {
         $videos = Video::with('course')->get();
-        if (!$request->has('admin')) {
-            $videos->transform(function ($video) {
-                if ($video->is_locked) {
-                    $video->youtube_url = null;
-                }
-                return $video;
-            });
+        if ($request->has('admin')) {
+            abort_unless($this->isAdmin($request), 401);
+        } else {
+            $videos->each(fn (Video $video) => $this->hideLockedUrl($video));
         }
         return response()->json($videos);
+    }
+
+    private function isAdmin(Request $request): bool
+    {
+        return (bool) $request->user('sanctum')?->isAdmin();
+    }
+
+    private function hideLockedUrl(Video $video): void
+    {
+        if ($video->is_locked) {
+            $video->youtube_url = null;
+        }
     }
 
     /**
@@ -48,8 +57,11 @@ class VideoController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Video $video)
+    public function show(Request $request, Video $video)
     {
+        if (!$this->isAdmin($request)) {
+            $this->hideLockedUrl($video);
+        }
         return response()->json($video->load('course'));
     }
 

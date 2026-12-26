@@ -34,7 +34,9 @@ class CourseController extends Controller
      */
     public function show(Course $course)
     {
-        return response()->json($course->load('videos'));
+        $course->load('videos');
+        $course->videos->where('is_locked', true)->each(fn ($video) => $video->youtube_url = null);
+        return response()->json($course);
     }
 
     /**

@@ -2,9 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
+use App\Models\Setting;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,8 +16,20 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(AdminUserSeeder::class);
+
+        // This seeder runs on every production boot: only a new site gets the starter content.
+        if (Setting::exists()) {
+            return;
+        }
+
+        DB::transaction(fn () => $this->seedStarterContent());
+    }
+
+    private function seedStarterContent(): void
+    {
         // Seed Settings
-        \App\Models\Setting::insert([
+        Setting::insert([
             ['key' => 'whatsapp_number', 'value' => '01033466109'],
             ['key' => 'instructor_name_ar', 'value' => 'أ. أروى عبد الرحمن'],
             ['key' => 'instructor_name_en', 'value' => 'Ms. Arwa Abdulrahman'],
