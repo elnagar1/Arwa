@@ -9,7 +9,9 @@ class Video extends Model
     protected $fillable = [
         'course_id', 
         'title', 
+        'title_en',
         'description', 
+        'description_en',
         'youtube_url',
         'notes_url',
         'quiz_url',

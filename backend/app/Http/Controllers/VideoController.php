@@ -41,7 +41,9 @@ class VideoController extends Controller
         $validated = $request->validate([
             'course_id' => 'required|exists:courses,id',
             'title' => 'required|string|max:255',
+            'title_en' => 'nullable|string|max:255',
             'description' => 'nullable|string',
+            'description_en' => 'nullable|string',
             'youtube_url' => 'required|url',
             'notes_url' => 'nullable|url',
             'quiz_url' => 'nullable|url',
@@ -73,7 +75,9 @@ class VideoController extends Controller
         $validated = $request->validate([
             'course_id' => 'exists:courses,id',
             'title' => 'string|max:255',
+            'title_en' => 'nullable|string|max:255',
             'description' => 'nullable|string',
+            'description_en' => 'nullable|string',
             'youtube_url' => 'url',
             'notes_url' => 'nullable|url',
             'quiz_url' => 'nullable|url',

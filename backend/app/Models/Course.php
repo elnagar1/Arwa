@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Course extends Model
 {
-    protected $fillable = ['title', 'description'];
+    protected $fillable = ['title', 'title_en', 'description', 'description_en'];
 
     public function videos()
     {

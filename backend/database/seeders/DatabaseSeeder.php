@@ -42,13 +42,17 @@ class DatabaseSeeder extends Seeder
 
         $course = \App\Models\Course::create([
             'title' => 'كورس أساسيات علوم الحاسب',
+            'title_en' => 'Computer Science Fundamentals',
             'description' => 'مقدمة شاملة لأساسيات الحوسبة والأنظمة العددية والخوارزميات',
+            'description_en' => 'A complete introduction to computing, number systems and algorithms',
         ]);
 
         \App\Models\Video::create([
             'course_id' => $course->id,
             'title' => 'الدرس الأول: مقدمة المنهج',
+            'title_en' => 'Lesson 1: Introduction to the Curriculum',
             'description' => 'فيديو تجريبي للدرس الأول',
+            'description_en' => 'Sample video for the first lesson',
             'youtube_url' => 'https://www.youtube.com/watch?v=SBs7ExM4UbI',
             'notes_url' => 'https://example.com/notes.pdf',
             'quiz_url' => 'https://forms.gle/dummy1',
@@ -59,7 +63,9 @@ class DatabaseSeeder extends Seeder
         \App\Models\Video::create([
             'course_id' => $course->id,
             'title' => 'الدرس الثاني: الأنظمة العددية (Number Systems)',
+            'title_en' => 'Lesson 2: Number Systems',
             'description' => 'شرح أنظمة العد',
+            'description_en' => 'Number systems explained',
             'youtube_url' => 'https://www.youtube.com/watch?v=jrie9C4eM3I',
             'notes_url' => 'https://example.com/notes2.pdf',
             'quiz_url' => 'https://forms.gle/dummy2',
@@ -70,7 +76,9 @@ class DatabaseSeeder extends Seeder
         \App\Models\Video::create([
             'course_id' => $course->id,
             'title' => 'الدرس الثالث: البوابات المنطقية (Logic Gates)',
+            'title_en' => 'Lesson 3: Logic Gates',
             'description' => 'شرح البوابات المنطقية',
+            'description_en' => 'Logic gates explained',
             'youtube_url' => 'https://www.youtube.com/watch?v=dummy2',
             'available_from' => null, // متاح دائماً
             'available_until' => null,
@@ -80,7 +88,9 @@ class DatabaseSeeder extends Seeder
         \App\Models\Video::create([
             'course_id' => $course->id,
             'title' => 'الدرس الرابع: الخوارزميات (Algorithms)',
+            'title_en' => 'Lesson 4: Algorithms',
             'description' => 'الخوارزميات والبرمجة',
+            'description_en' => 'Algorithms and programming',
             'youtube_url' => 'https://www.youtube.com/watch?v=dummy3',
             'available_from' => null,
             'available_until' => now()->subDay(), // منتهي (مغلق حالياً)

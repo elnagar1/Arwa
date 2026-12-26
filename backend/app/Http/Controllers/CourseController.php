@@ -22,7 +22,9 @@ class CourseController extends Controller
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
+            'title_en' => 'nullable|string|max:255',
             'description' => 'nullable|string',
+            'description_en' => 'nullable|string',
         ]);
         
         $course = Course::create($validated);
@@ -46,7 +48,9 @@ class CourseController extends Controller
     {
         $validated = $request->validate([
             'title' => 'string|max:255',
+            'title_en' => 'nullable|string|max:255',
             'description' => 'nullable|string',
+            'description_en' => 'nullable|string',
         ]);
 
         $course->update($validated);
