@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['admin' => \App\Http\Middleware\EnsureUserIsAdmin::class]);
 
+        // Behind the host's proxy, tell visitors apart so rate limits don't lump everyone together.
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR);
+
         // There is no server-side login page: API guests get a 401 instead of a redirect.
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/');
     })
