@@ -63,7 +63,7 @@ class AdminAuthTest extends TestCase
             ['POST', '/api/videos'], ['PUT', '/api/videos/1'], ['DELETE', '/api/videos/1'],
             ['GET', '/api/bookings'], ['PUT', '/api/bookings/1'], ['DELETE', '/api/bookings/1'],
             ['POST', '/api/groups'], ['PUT', '/api/groups/1'], ['DELETE', '/api/groups/1'], ['GET', '/api/groups?admin=1'],
-            ['POST', '/api/settings'], ['GET', '/api/videos?admin=1'],
+            ['POST', '/api/settings'], ['POST', '/api/images'], ['GET', '/api/videos?admin=1'],
         ];
     }
 
