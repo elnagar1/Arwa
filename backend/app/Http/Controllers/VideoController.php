@@ -8,29 +8,21 @@ use Illuminate\Http\Request;
 class VideoController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Lessons of the published courses, or every lesson for the admin (?admin=1).
      */
     public function index(Request $request)
     {
-        $videos = Video::with('course')->get();
+        $videos = Video::with('course')->orderBy('sort_order')->orderBy('id');
+
         if ($request->has('admin')) {
             abort_unless($this->isAdmin($request), 401);
-        } else {
-            $videos->each(fn (Video $video) => $this->hideLockedUrl($video));
-        }
-        return response()->json($videos);
-    }
 
-    private function isAdmin(Request $request): bool
-    {
-        return (bool) $request->user('sanctum')?->isAdmin();
-    }
-
-    private function hideLockedUrl(Video $video): void
-    {
-        if ($video->is_locked) {
-            $video->youtube_url = null;
+            return response()->json($videos->withCount('questions')->get());
         }
+
+        return response()->json(
+            $videos->whereRelation('course', 'is_published', true)->get()->each->forVisitors()
+        );
     }
 
     /**
@@ -50,9 +42,15 @@ class VideoController extends Controller
             'available_from' => 'nullable|date',
             'available_until' => 'nullable|date',
             'is_locked' => 'nullable|boolean',
+            'is_free' => 'boolean',
+            'section' => 'nullable|string|max:255',
+            'section_en' => 'nullable|string|max:255',
         ]);
         
-        $video = Video::create($validated);
+        $video = Video::create([
+            ...$validated,
+            'sort_order' => Video::where('course_id', $validated['course_id'])->max('sort_order') + 1,
+        ]);
         return response()->json($video, 201);
     }
 
@@ -62,7 +60,8 @@ class VideoController extends Controller
     public function show(Request $request, Video $video)
     {
         if (!$this->isAdmin($request)) {
-            $this->hideLockedUrl($video);
+            abort_unless($video->course->is_published, 404);
+            $video->forVisitors();
         }
         return response()->json($video->load('course'));
     }
@@ -84,9 +83,15 @@ class VideoController extends Controller
             'available_from' => 'nullable|date',
             'available_until' => 'nullable|date',
             'is_locked' => 'nullable|boolean',
+            'is_free' => 'boolean',
+            'section' => 'nullable|string|max:255',
+            'section_en' => 'nullable|string|max:255',
         ]);
 
         $video->update($validated);
+        if ($video->wasChanged('course_id')) {
+            $video->questions()->update(['course_id' => $video->course_id]);
+        }
         return response()->json($video);
     }
 

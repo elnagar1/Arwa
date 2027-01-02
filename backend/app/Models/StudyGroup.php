@@ -35,6 +35,11 @@ class StudyGroup extends Model
         return $this->hasMany(Booking::class);
     }
 
+    public function homeworks()
+    {
+        return $this->hasMany(Homework::class);
+    }
+
     /** Bookings that hold a seat. */
     public function activeBookings()
     {

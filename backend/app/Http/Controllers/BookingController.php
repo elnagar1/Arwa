@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\StudyGroup;
+use App\Support\Phone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -15,33 +16,33 @@ class BookingController extends Controller
      */
     public function index()
     {
-        return response()->json(Booking::with('group:id,name,name_en')->latest('id')->get());
+        return response()->json(Booking::with(['group:id,name,name_en', 'matchingAccount:id,name,username'])->latest('id')->get());
     }
 
     /**
-     * Book a seat in a group. Open to students, who have no accounts.
+     * Book a seat in a group. Open to everyone; a signed-in student's booking is tied to their account.
      */
     public function store(Request $request)
     {
         $request->merge([
-            'student_phone' => $this->normalizePhone($request->input('student_phone')),
-            'parent_phone' => $this->normalizePhone($request->input('parent_phone')),
+            'student_phone' => Phone::normalize($request->input('student_phone')),
+            'parent_phone' => Phone::normalize($request->input('parent_phone')),
         ]);
-        // An Egyptian mobile, or a foreign number with its country code.
-        $phone = ['required', 'string', 'regex:/^(01[0125]\d{8}|\+\d{8,15})$/'];
 
         $validated = $request->validate([
             'study_group_id' => 'required|integer',
             'date' => 'required|date_format:Y-m-d',
             'student_name' => 'required|string|min:3|max:255',
-            'student_phone' => $phone,
-            'parent_phone' => $phone,
+            'student_phone' => Phone::RULE,
+            'parent_phone' => Phone::RULE,
             'grade' => ['required', Rule::in(Booking::GRADES)],
             'school' => 'required|string|max:255',
             'notes' => 'nullable|string|max:1000',
         ]);
 
-        return DB::transaction(function () use ($validated) {
+        $student = $this->student($request);
+
+        return DB::transaction(function () use ($validated, $student) {
             // Locked so that two students can't both take the last seat.
             $group = StudyGroup::where('is_active', true)->lockForUpdate()->find($validated['study_group_id']);
             $time = $group?->sessionStart($validated['date']);
@@ -59,7 +60,7 @@ class BookingController extends Controller
                 return response()->json(['code' => $problem], 409);
             }
 
-            Booking::create([...$validated, 'time' => $time]);
+            Booking::create([...$validated, 'time' => $time, 'user_id' => $student?->id]);
 
             return response()->json(['message' => 'Booking received'], 201);
         });
@@ -71,7 +72,9 @@ class BookingController extends Controller
     public function update(Request $request, Booking $booking)
     {
         $validated = $request->validate([
-            'status' => 'required|in:pending,confirmed,cancelled',
+            'status' => 'required_without:user_id|in:pending,confirmed,cancelled',
+            // Lets that account see this booking's group, homework and attendance.
+            'user_id' => ['nullable', Rule::exists('users', 'id')->where('role', 'student')],
         ]);
 
         $booking->update($validated);
@@ -85,17 +88,5 @@ class BookingController extends Controller
     {
         $booking->delete();
         return response()->json(null, 204);
-    }
-
-    /** Accepts Arabic digits, spaces and +20, and stores Egyptian numbers as 01XXXXXXXXX. */
-    private function normalizePhone(mixed $phone): mixed
-    {
-        if (!is_string($phone)) {
-            return $phone;
-        }
-        $phone = strtr($phone, array_combine(['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'], range(0, 9)));
-        $phone = preg_replace('/[\s\-()]/', '', $phone);
-
-        return preg_replace('/^(\+|00)?20(?=1\d{9}$)/', '0', $phone);
     }
 }
