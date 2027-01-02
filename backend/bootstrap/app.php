@@ -13,7 +13,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['admin' => \App\Http\Middleware\EnsureUserIsAdmin::class]);
+        $middleware->alias([
+            'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
+            'student' => \App\Http\Middleware\EnsureUserIsStudent::class,
+            'valid-token' => \App\Http\Middleware\RejectInvalidToken::class,
+        ]);
 
         // Behind the host's proxy, tell visitors apart so rate limits don't lump everyone together.
         $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR);
